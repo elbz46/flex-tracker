@@ -14,10 +14,18 @@ A web version of the £65 Flex Tracker spreadsheet: weekly forecast vs actual sa
 
 Each week is saved separately. Use the arrows at the top to move between weeks, and Settings to change the flex rate. Print fits one A4 page (landscape).
 
+## Install as an app
+
+It is a Progressive Web App, so it can be installed and works offline.
+
+- **iPhone / iPad (Safari):** Share → Add to Home Screen.
+- **Android (Chrome):** menu ⋮ → Install app.
+- **Desktop (Chrome / Edge):** the install icon at the right of the address bar.
+
 ## Data
 
 Figures are stored in the browser you enter them in (`localStorage`); they are not shared between devices. Use **Export** to download a week as CSV.
 
 ## Hosting
 
-A single self-contained `index.html` with no external files, served by GitHub Pages from the `main` branch.
+A self-contained `index.html` plus `manifest.webmanifest`, `sw.js` (offline cache) and icons, served by GitHub Pages from the `main` branch. When changing files the service worker caches, bump `VERSION` in `sw.js`.

@@ -10,6 +10,11 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flex">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* Tokens adapted from the apple-web-design skill (assets/apple-style.css). */
 :root {
@@ -869,6 +874,11 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   addEventListener("storage", e => { if (e.key === STORE) { db = load(); renderStructure(); } });
 
   renderStructure();
+
+  // Installable app: cache the page so it opens offline
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
 })();
 </script>
 </body>
