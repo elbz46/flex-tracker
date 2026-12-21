@@ -1,18 +1,18 @@
 # £65 Flex Tracker
 
-A web version of the £65 Flex Tracker spreadsheet: weekly forecast vs actual sales and labour hours, with the hours each day can flex (sales variance ÷ £65) and who was manager on duty.
+A web version of the £65 Flex Tracker spreadsheet: weekly forecast vs actual sales and labour hours, with the hours each day can flex (sales variance ÷ £65).
 
 **Live site:** https://elbz46.github.io/flex-tracker/
 
 ## How it works
 
 - **GM** enters forecast sales and forecast hours for the week.
-- **MOD** enters actual sales and actual hours at the end of each day, and picks MOD AM / MOD PM.
+- Actual sales and actual hours are entered at the end of each day.
 - **Variance** = actual − forecast, shown once an actual is entered.
 - **Target variance** = sales variance ÷ flex rate (£65 by default): the hours the rota was allowed to move.
 - A day is **Within flex** (green, ✓) when the hours variance is below the target, and **Over flex** (red, ▲) when it is above.
 
-Each week is saved separately. Use the arrows at the top to move between weeks, and Settings to change the flex rate or the list of managers.
+Each week is saved separately. Use the arrows at the top to move between weeks, and Settings to change the flex rate. Print fits one A4 page (landscape).
 
 ## Data
 

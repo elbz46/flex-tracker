@@ -236,6 +236,8 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
 .cell-select { text-align: left; padding: 0 6px; font-size: var(--text-subhead); cursor: pointer; }
 .cell-input::placeholder { color: var(--placeholder); }
 .cell-input:focus, .cell-select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.status-row td .badge { font-size: 0.6875rem; padding: 2px 6px; }
+.print-only { display: none; }
 .cell-value { display: inline-block; min-height: 22px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Narrow layout: one day at a time as a grouped list ---------- */
@@ -308,7 +310,6 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   background: var(--fill-2); font-size: var(--text-body);
 }
 .field:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-.team-row .field { flex: 1; }
 .alert { width: min(300px, 90vw); text-align: center; background: var(--bg-cell); }
 .alert h2 { margin: 20px 16px 4px; font-size: var(--text-headline); }
 .alert p { margin: 0 16px 16px; font-size: var(--text-footnote); color: var(--label-2); }
@@ -331,12 +332,39 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+@page { size: A4 landscape; margin: 10mm; }
 @media print {
-  .toolbar, .narrow, .title-row .btn, .no-print { display: none !important; }
-  .wide { display: block !important; }
+  :root {
+    color-scheme: light;
+    --bg-grouped: #fff; --bg-cell: #fff; --label: #000; --label-2: #444; --separator: #bbb;
+    --pos-text: #1a7a39; --neg-text: #c8261c; --pos-tint: #e3f5e8; --neg-tint: #fde7e5; --fill-2: #f2f2f2;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { font-size: 13px; }
   body { background: #fff; color: #000; }
-  .card { border: 1px solid #ccc; }
-  .cell-input, .cell-select { background: none; appearance: none; }
+  .toolbar, .narrow, .days-strip, .title-row .btn, .section-footer, .toast, dialog, .no-print { display: none !important; }
+  .wide { display: block !important; }
+  .print-only { display: block; }
+  main { max-width: none; padding: 0; }
+  .title-row { margin: 0 0 8px; }
+  h1 { font-size: 24px; }
+  .subtitle { font-size: 12px; margin-top: 2px; color: #444; }
+  .card { border: 1px solid #ccc; border-radius: 8px; box-shadow: none; }
+  .summary { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
+  .summary .stat:first-child { grid-column: auto !important; }
+  .stat { padding: 8px 10px; gap: 2px; }
+  .stat-value { font-size: 20px; }
+  .grid-wrap { overflow: visible; margin-top: 8px !important; break-inside: avoid; }
+  table.grid { min-width: 0; }
+  .grid th, .grid td { padding: 4px 6px; }
+  .grid thead th { padding-top: 6px; padding-bottom: 4px; }
+  .grid th[scope="row"] { padding-left: 8px; width: auto; }
+  .grid td.total, .grid th.total { padding-right: 8px; width: auto; }
+  .grid .group-title th { padding: 6px 8px 2px; }
+  .grid tr.group-start td, .grid tr.group-start th { padding-top: 4px; }
+  .grid tr.group-end td, .grid tr.group-end th { padding-bottom: 6px; }
+  .cell-input { min-height: 26px; padding: 0 4px; background: none; font-size: 14px; }
+  .cell-input::placeholder { color: transparent; }
 }
 </style>
 </head>
@@ -369,14 +397,12 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   <div class="title-row">
     <div>
       <h1><span id="titleRate">£65</span> Flex</h1>
-      <p class="subtitle">Sales and labour hours against forecast, flexed every <span id="subRate">£65</span>.</p>
+      <p class="subtitle print-only" id="printWeek"></p>
     </div>
     <button class="btn btn--tinted this-week" id="thisWeek" type="button" hidden>Go to This Week</button>
   </div>
 
-  <!-- Week at a glance -->
-  <h2 class="section-header" id="summaryHead">Week at a glance</h2>
-  <section class="summary" aria-labelledby="summaryHead">
+  <section class="summary" aria-label="Week at a glance">
     <div class="card stat">
       <span class="stat-label">Labour flex</span>
       <span class="stat-value" id="sumFlex">—</span>
@@ -397,9 +423,8 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
 
   <!-- Wide: the spreadsheet as a grid -->
   <div class="wide">
-    <h2 class="section-header" id="gridHead">Daily figures</h2>
-    <div class="card grid-wrap">
-      <table class="grid" aria-labelledby="gridHead">
+    <div class="card grid-wrap" style="margin-top:12px">
+      <table class="grid" aria-label="Daily figures">
         <thead><tr id="gridHeadRow"><th scope="col" style="text-align:left;padding-left:18px">Day</th></tr></thead>
         <tbody id="gridBody"></tbody>
       </table>
@@ -434,17 +459,6 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     </div>
     <p class="section-footer" id="rateHelp">Each £ of sales above or below forecast, divided by this, gives the hours the rota can flex.</p>
 
-    <h3 class="section-header">Managers on duty</h3>
-    <div class="list" id="teamList"></div>
-    <form class="list" id="addTeam" style="margin-top:8px">
-      <div class="row team-row">
-        <label class="visually-hidden" for="newName">New name</label>
-        <input class="field" id="newName" placeholder="Add a name" autocomplete="off" maxlength="40">
-        <button class="btn btn--tinted" type="submit">Add</button>
-      </div>
-    </form>
-    <p class="section-footer">These names fill the MOD AM and MOD PM menus.</p>
-
     <h3 class="section-header">This week</h3>
     <div class="list">
       <div class="row"><button class="btn btn--plain" id="printBtn" type="button" style="padding:0">Print Week</button></div>
@@ -458,7 +472,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
 <dialog class="alert" id="confirmClear" aria-labelledby="clearTitle" aria-describedby="clearMsg">
   <form method="dialog">
     <h2 id="clearTitle">Clear this week?</h2>
-    <p id="clearMsg">All forecasts, actuals and managers for this week will be removed. This can’t be undone.</p>
+    <p id="clearMsg">All forecasts and actuals for this week will be removed. This can’t be undone.</p>
     <div class="alert-actions">
       <button class="cancel" value="cancel" autofocus>Cancel</button>
       <button class="destroy" value="clear">Clear</button>
@@ -474,8 +488,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   const STORE = "flexTracker.v1";
   const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const DEFAULT_TEAM = ["Rohat", "Liliana", "Karina", "Lorenzo", "Daniel", "Oskar"];
-  const FIELDS = ["fs", "as", "fh", "ah", "am", "pm"]; // forecast/actual sales, forecast/actual hours, MOD AM/PM
+  const FIELDS = ["fs", "as", "fh", "ah"]; // forecast/actual sales, forecast/actual hours
 
   // ---------- State ----------
   let db = load();
@@ -485,9 +498,9 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(STORE));
-      if (d && d.weeks) return Object.assign({ rate: 65, team: DEFAULT_TEAM.slice() }, d);
+      if (d && d.weeks) return Object.assign({ rate: 65 }, d);
     } catch (e) { /* fall through */ }
-    return { rate: 65, team: DEFAULT_TEAM.slice(), weeks: {} };
+    return { rate: 65, weeks: {} };
   }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(db)); }
@@ -588,25 +601,17 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   const ROWS = [
     { group: "Sales" },
     { field: "fs", label: "Forecast sales", hint: "GM enters for the week", kind: "money", start: true },
-    { field: "as", label: "Actual sales", hint: "MOD enters at end of day", kind: "money" },
+    { field: "as", label: "Actual sales", hint: "Enter at end of day", kind: "money" },
     { calc: "salesVar", label: "Variance", kind: "money", end: true },
     { group: "Labour hours" },
     { field: "fh", label: "Forecast hours", hint: "GM enters for the week", kind: "hours", start: true },
-    { field: "ah", label: "Actual hours", hint: "MOD enters at end of day", kind: "hours" },
+    { field: "ah", label: "Actual hours", hint: "Enter at end of day", kind: "hours" },
     { calc: "hoursVar", label: "Variance", kind: "hours" },
-    { calc: "target", label: "Target variance", hint: "Hours allowed by sales", kind: "hours", end: true },
-    { group: "Manager on duty" },
-    { field: "am", label: "MOD AM", hint: "At open", kind: "mod", start: true },
-    { field: "pm", label: "MOD PM", hint: "At close", kind: "mod" },
+    { calc: "target", label: "Target variance", hint: "Hours allowed by sales", kind: "hours" },
+    { status: true, label: "Result", kind: "status", end: true },
   ];
 
   function inputHTML(field, day, kind, value, labelText) {
-    if (kind === "mod") {
-      const names = db.team.slice();
-      if (value && !names.includes(value)) names.push(value);
-      return `<select class="cell-select" data-field="${field}" data-day="${day}" aria-label="${esc(labelText)}">
-        <option value="">—</option>${names.map(n => `<option${n === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
-    }
     const ph = (field === "fs" || field === "fh") ? "0" : "";
     return `<input class="cell-input" data-field="${field}" data-day="${day}" inputmode="decimal" autocomplete="off"
       enterkeyhint="next" value="${esc(value)}" placeholder="${ph}" aria-label="${esc(labelText)}">`;
@@ -640,13 +645,18 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
       if (r.group) { html += `<tr class="group-title"><th colspan="9" scope="colgroup">${r.group}</th></tr>`; continue; }
       const cls = [r.calc ? "calc" : "", r.start ? "group-start" : "", r.end ? "group-end" : ""].join(" ");
       const id = r.field || r.calc;
+      if (r.status) {
+        html += `<tr class="${cls} status-row"><th scope="row">${r.label}</th>` +
+          DAYS.map((_, i) => `<td data-status-day="${i}"></td>`).join("") + `<td class="total" data-status-total></td></tr>`;
+        continue;
+      }
       html += `<tr class="${cls}"><th scope="row">${r.label}${r.hint ? `<span class="hint">${r.hint}</span>` : ""}</th>`;
       for (let i = 0; i < 7; i++) {
         html += r.field
           ? `<td>${inputHTML(r.field, i, r.kind, w[r.field][i], `${r.label}, ${DAYS[i]}`)}</td>`
           : `<td data-calc="${id}" data-day="${i}"></td>`;
       }
-      html += r.kind === "mod" ? `<td class="total"></td>` : `<td class="total" data-total="${id}"></td>`;
+      html += `<td class="total" data-total="${id}"></td>`;
       html += `</tr>`;
     }
     $("gridBody").innerHTML = html;
@@ -666,7 +676,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     $("thisWeek").hidden = isThis;
     const rateText = money(db.rate);
     $("titleRate").textContent = rateText;
-    $("subRate").textContent = rateText;
+    $("printWeek").textContent = `Week ${fmtDay.format(weekStart)} – ${fmtDayYear.format(end)}`;
     document.title = `${rateText} Flex Tracker · ${fmtDay.format(weekStart)}`;
     renderCalcs();
   }
@@ -680,7 +690,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     let cur = null;
     for (const r of ROWS) {
       if (r.group) { cur = { title: r.group, rows: [] }; sections.push(cur); continue; }
-      cur.rows.push(r);
+      if (!r.status) cur.rows.push(r);
     }
     $("dayDetail").innerHTML = sections.map(s => `
       <h3 class="section-header">${s.title}</h3>
@@ -716,6 +726,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
       hoursVar: calcCell("hours", "hoursVar", t),
       target: calcCell("hours", "target", t),
     };
+    document.querySelectorAll("[data-status-total]").forEach(el => { el.innerHTML = statusBadge(t.status); });
     document.querySelectorAll("[data-total]").forEach(el => { el.innerHTML = totals[el.dataset.total]; });
 
     // Summary cards
@@ -799,33 +810,17 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   $("thisWeek").addEventListener("click", () => { selectedDay = (new Date().getDay() + 6) % 7; goWeek(0); });
 
   // Settings
-  function renderTeam() {
-    $("teamList").innerHTML = db.team.length ? db.team.map((n, i) => `
-      <div class="row"><span class="row-label">${esc(n)}</span>
-        <button class="btn btn--destructive-plain" type="button" data-remove="${i}" aria-label="Remove ${esc(n)}">Remove</button></div>`).join("")
-      : `<div class="row"><span class="row-label muted">No names yet</span></div>`;
-  }
   $("settingsBtn").addEventListener("click", () => {
     $("rateInput").value = db.rate;
-    renderTeam();
     $("settings").showModal();
   });
   $("settings").addEventListener("close", () => renderStructure());
   $("settings").addEventListener("click", e => {
     if (e.target === $("settings")) $("settings").close(); // tap outside to dismiss
-    const rm = e.target.closest("[data-remove]");
-    if (rm) { db.team.splice(+rm.dataset.remove, 1); save(); renderTeam(); }
   });
   $("rateInput").addEventListener("input", e => {
     const n = num(e.target.value);
     if (n && n > 0) { db.rate = n; save(); }
-  });
-  $("addTeam").addEventListener("submit", e => {
-    e.preventDefault();
-    const v = $("newName").value.trim();
-    if (!v) return;
-    if (db.team.some(n => n.toLowerCase() === v.toLowerCase())) { toast(`${v} is already on the list`); return; }
-    db.team.push(v); save(); $("newName").value = ""; renderTeam();
   });
   $("printBtn").addEventListener("click", () => { $("settings").close(); setTimeout(() => window.print(), 150); });
   $("clearBtn").addEventListener("click", () => $("confirmClear").showModal());
@@ -851,8 +846,6 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
       ["Variance", ...t.days.map(d => r2(d.hoursVar)), r2(t.hoursVar)],
       ["Target Variance", ...t.days.map(d => r2(d.target)), r2(t.target)],
       ["Flex Result", ...t.days.map(d => STATUS_TEXT[d.status]), STATUS_TEXT[t.status]],
-      [],
-      ["MOD AM", ...w.am], ["MOD PM", ...w.pm],
     ];
     const csv = rows.map(r => r.map(cell).join(",")).join("\r\n");
     const a = document.createElement("a");
