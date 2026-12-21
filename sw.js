@@ -1,5 +1,5 @@
 // Offline support for the Flex Tracker. Bump VERSION when the app shell changes.
-const VERSION = "flex-v1";
+const VERSION = "flex-v2";
 const SHELL = [
   "./",
   "./index.html",

@@ -2,7 +2,7 @@
   "name": "£65 Flex Tracker",
   "short_name": "Flex",
   "description": "Weekly forecast vs actual sales and labour hours, flexed every £65.",
-  "id": "./",
+  "id": "/flex-tracker/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

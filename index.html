@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("flexTracker.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>£65 Flex Tracker</title>
@@ -59,7 +60,7 @@
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg-grouped: #000000;
     --bg-cell: #1c1c1e;
     --bg-elevated: #1c1c1e;
@@ -87,11 +88,43 @@
     --glass-border: rgba(255, 255, 255, 0.1);
   }
 }
+:root[data-theme="dark"] {
+  --bg-grouped: #000000;
+  --bg-cell: #1c1c1e;
+  --bg-elevated: #1c1c1e;
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.6);
+  --label-3: rgba(235, 235, 245, 0.3);
+  --label-4: rgba(235, 235, 245, 0.16);
+  --placeholder: rgba(235, 235, 245, 0.6);
+  --separator: rgba(84, 84, 88, 0.6);
+  --fill: rgba(120, 120, 128, 0.36);
+  --fill-2: rgba(120, 120, 128, 0.24);
+  --segment-selected: #636366;
+  --segment-track: rgba(118, 118, 128, 0.24);
+  --accent: #0a84ff;
+  --accent-fill: #0974df;
+  --accent-text: #3f9eff;
+  --destructive-fill: #d70015;
+  --pos: #30d158;
+  --pos-text: #30d158;
+  --pos-tint: rgba(48, 209, 88, 0.18);
+  --neg: #ff453a;
+  --neg-text: #ff6961;
+  --neg-tint: rgba(255, 69, 58, 0.18);
+  --glass-bg: rgba(28, 28, 30, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-contrast: more) {
   :root { --label-2: rgba(60, 60, 67, 0.85); --separator: rgba(60, 60, 67, 0.6); }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root { --label-2: rgba(235, 235, 245, 0.8); --separator: rgba(235, 235, 245, 0.45); }
+  :root:not([data-theme="light"]) { --label-2: rgba(235, 235, 245, 0.8); --separator: rgba(235, 235, 245, 0.45); }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] { --label-2: rgba(235, 235, 245, 0.8); --separator: rgba(235, 235, 245, 0.45); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -143,6 +176,9 @@ button, input, select { font: inherit; color: inherit; }
 .icon-btn:hover { background: var(--fill-2); }
 .icon-btn svg { width: 22px; height: 22px; }
 .toolbar-actions { display: flex; align-items: center; gap: 4px; }
+#themeBtn .i-sun { display: none; }
+:root.is-dark #themeBtn .i-sun { display: block; }
+:root.is-dark #themeBtn .i-moon { display: none; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -258,6 +294,7 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-widt
   position: relative; min-height: 34px; border: 0; border-radius: 7px; background: none;
   font-size: var(--text-subhead); font-weight: 500; cursor: pointer;
 }
+.segmented.appearance { grid-template-columns: repeat(3, 1fr); }
 .segmented button::before { content: ""; position: absolute; inset: -5px -1px; }
 .segmented button[aria-pressed="true"] { background: var(--segment-selected); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.06); font-weight: 600; }
 .list { background: var(--bg-cell); border-radius: var(--radius-lg); overflow: hidden; }
@@ -342,7 +379,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
 
 @page { size: A4 landscape; margin: 10mm; }
 @media print {
-  :root {
+  :root, :root[data-theme] {
     color-scheme: light;
     --bg-grouped: #fff; --bg-cell: #fff; --label: #000; --label-2: #444; --separator: #bbb;
     --pos-text: #1a7a39; --neg-text: #c8261c; --pos-tint: #e3f5e8; --neg-tint: #fde7e5; --fill-2: #f2f2f2;
@@ -393,6 +430,10 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
       <button class="btn btn--plain" id="exportBtn" type="button" aria-label="Export CSV">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
         <span class="btn-text">Export</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to dark mode">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
       </button>
       <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -465,6 +506,14 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
       </div>
     </div>
     <p class="section-footer" id="rateHelp">Each £ of sales above or below forecast, divided by this, gives the hours the rota can flex.</p>
+
+    <h3 class="section-header" id="appearanceHead">Appearance</h3>
+    <div class="segmented appearance" id="appearance" role="group" aria-labelledby="appearanceHead">
+      <button type="button" data-theme-choice="auto">Automatic</button>
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="dark">Dark</button>
+    </div>
+    <p class="section-footer">Automatic follows your device’s setting.</p>
 
     <h3 class="section-header">This week</h3>
     <div class="list">
@@ -874,6 +923,32 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
   addEventListener("storage", e => { if (e.key === STORE) { db = load(); renderStructure(); } });
 
   renderStructure();
+
+  // Appearance: Automatic (follow device), Light or Dark
+  const THEME_KEY = "flexTracker.theme";
+  const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+  const themeChoice = () => { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch (e) { return "auto"; } };
+  function applyTheme() {
+    const choice = themeChoice();
+    const root = document.documentElement;
+    if (choice === "auto") delete root.dataset.theme; else root.dataset.theme = choice;
+    const dark = choice === "dark" || (choice === "auto" && darkMQ.matches);
+    root.classList.toggle("is-dark", dark);
+    $("themeBtn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+      m.content = choice === "auto" ? (m.media.includes("dark") ? "#000000" : "#f2f2f7") : (dark ? "#000000" : "#f2f2f7");
+    });
+    document.querySelectorAll("[data-theme-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice)));
+  }
+  function setTheme(choice) {
+    try { choice === "auto" ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, choice); } catch (e) {}
+    applyTheme();
+  }
+  $("themeBtn").addEventListener("click", () => setTheme(document.documentElement.classList.contains("is-dark") ? "light" : "dark"));
+  $("appearance").addEventListener("click", e => { const b = e.target.closest("[data-theme-choice]"); if (b) setTheme(b.dataset.themeChoice); });
+  darkMQ.addEventListener("change", applyTheme);
+  addEventListener("storage", e => { if (e.key === THEME_KEY) applyTheme(); });
+  applyTheme();
 
   // Installable app: cache the page so it opens offline
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
