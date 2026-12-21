@@ -600,14 +600,14 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
 
   const ROWS = [
     { group: "Sales" },
-    { field: "fs", label: "Forecast sales", hint: "GM enters for the week", kind: "money", start: true },
-    { field: "as", label: "Actual sales", hint: "Enter at end of day", kind: "money" },
+    { field: "fs", label: "Forecast sales", kind: "money", start: true },
+    { field: "as", label: "Actual sales", kind: "money" },
     { calc: "salesVar", label: "Variance", kind: "money", end: true },
     { group: "Labour hours" },
-    { field: "fh", label: "Forecast hours", hint: "GM enters for the week", kind: "hours", start: true },
-    { field: "ah", label: "Actual hours", hint: "Enter at end of day", kind: "hours" },
+    { field: "fh", label: "Forecast hours", kind: "hours", start: true },
+    { field: "ah", label: "Actual hours", kind: "hours" },
     { calc: "hoursVar", label: "Variance", kind: "hours" },
-    { calc: "target", label: "Target variance", hint: "Hours allowed by sales", kind: "hours" },
+    { calc: "target", label: "Target variance", kind: "hours" },
     { status: true, label: "Result", kind: "status", end: true },
   ];
 
