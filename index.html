@@ -176,7 +176,7 @@ h1 { font-size: var(--text-large-title); font-weight: 700; letter-spacing: -0.02
 .stat { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
 .stat-label { font-size: var(--text-subhead); color: var(--label-2); }
 .stat-value { font-size: var(--text-title-2); font-weight: 700; letter-spacing: -0.01em; }
-.stat-detail { font-size: var(--text-footnote); color: var(--label-2); }
+.stat-detail { font-size: var(--text-footnote); color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .days-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 14px; }
 .day-pill {
@@ -409,7 +409,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     <div class="card stat">
       <span class="stat-label">Labour flex</span>
       <span class="stat-value" id="sumFlex">—</span>
-      <span class="stat-detail" id="sumFlexDetail">Enter actuals to see how hours tracked sales.</span>
+      <span class="stat-detail" id="sumFlexDetail">Enter actuals to see the result.</span>
     </div>
     <div class="card stat">
       <span class="stat-label">Sales vs forecast</span>
@@ -432,7 +432,6 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
         <tbody id="gridBody"></tbody>
       </table>
     </div>
-    <p class="section-footer">Variance shows once an actual is entered. Green: hours rose less (or fell more) than sales allowed. Red: hours ran over what the sales variance allowed.</p>
   </div>
 
   <!-- Narrow: one day at a time -->
@@ -737,14 +736,14 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     const icon = { within: "✓ ", over: "▲ ", on: "= ", none: "" }[t.status];
     flex.innerHTML = `<span class="${STATUS_CLASS[t.status]}">${icon}${t.status === "none" ? "No actuals yet" : STATUS_TEXT[t.status]}</span>`;
     $("sumFlexDetail").textContent = t.status === "none"
-      ? "Enter actual sales and hours to see how labour tracked sales."
-      : `Hours ${signedHours(t.hoursVar)} against ${signedHours(t.target)} allowed by sales.`;
+      ? "Enter actuals to see the result."
+      : `${signedHours(t.hoursVar)} h vs ${signedHours(t.target)} h allowed`;
     if (t.salesVar === null) {
       $("sumSales").innerHTML = `<span class="muted">—</span>`;
       $("sumSalesDetail").textContent = `Forecast ${money(t.fs)}`;
     } else {
       $("sumSales").innerHTML = `<span class="${tone(t.salesVar)}">${signedMoney(t.salesVar)}</span>`;
-      $("sumSalesDetail").textContent = `${money(t.as)} actual vs ${money(t.fsReported)} forecast to date`;
+      $("sumSalesDetail").textContent = `${money(t.as)} vs ${money(t.fsReported)} forecast`;
     }
     if (t.hoursVar === null) {
       $("sumHours").innerHTML = `<span class="muted">—</span>`;
@@ -752,7 +751,7 @@ dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
     } else {
       const cls = t.status === "over" ? "neg" : t.status === "within" ? "pos" : "";
       $("sumHours").innerHTML = `<span class="${cls}">${signedHours(t.hoursVar)} h</span>`;
-      $("sumHoursDetail").textContent = `${hours(t.ah)} h actual vs ${hours(t.fhReported)} h forecast to date`;
+      $("sumHoursDetail").textContent = `${hours(t.ah)} h vs ${hours(t.fhReported)} h forecast`;
     }
 
     // Day strip
